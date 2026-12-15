@@ -1,31 +1,25 @@
 from vex import *
 
-# Setup motors and optical sensor
+# Setup drive motors and optical sensor
 brain = Brain()
 left_motor = Motor(Ports.PORT1, False)
 right_motor = Motor(Ports.PORT2, True)
-collector = Motor(Ports.PORT5, False)
 optical_3 = Optical(Ports.PORT3)
 
 optical_3.set_light(LedStateType.ON)
 
 while True:
-    # If an object is right in front of the sensor
     if optical_3.is_near_object():
-        left_motor.stop()
-        right_motor.stop()
-
-        # Green = collect it
+        # Green -> Rotate the whole car RIGHT
         if optical_3.color() == Color.GREEN:
-            collector.spin_for(FORWARD, 90, DEGREES)
+            left_motor.spin_for(FORWARD, 180, DEGREES, wait=False)
+            right_motor.spin_for(REVERSE, 180, DEGREES)
+            wait(1, SECONDS)
 
-        # Red = ignore / turn away
+        # Red -> Rotate the whole car LEFT
         elif optical_3.color() == Color.RED:
-            left_motor.spin_for(FORWARD, 180, DEGREES)
-
-    # Otherwise, keep driving forward
-    else:
-        left_motor.spin(FORWARD)
-        right_motor.spin(FORWARD)
+            left_motor.spin_for(REVERSE, 180, DEGREES, wait=False)
+            right_motor.spin_for(FORWARD, 180, DEGREES)
+            wait(1, SECONDS)
 
     wait(0.1, SECONDS)
