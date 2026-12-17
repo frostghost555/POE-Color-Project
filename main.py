@@ -1,25 +1,30 @@
 from vex import *
 
-# Setup drive motors and optical sensor (Port 20)
+# VEX V5 Configuration
 brain = Brain()
-left_motor = Motor(Ports.PORT1, False)
-right_motor = Motor(Ports.PORT2, True)
 optical_20 = Optical(Ports.PORT20)
+motor_5 = Motor(Ports.PORT5, GearSetting.RATIO_18_1, False)  # Change PORT5 if plugged into another port
 
+# Turn on built-in optical sensor light
 optical_20.set_light(LedStateType.ON)
+
+# Start pointer in the middle (between Red and Green)
+motor_5.set_position(0, DEGREES)
 
 while True:
     if optical_20.is_near_object():
-        # Green -> Rotate the whole car RIGHT
-        if optical_20.color() == Color.GREEN:
-            left_motor.spin_for(FORWARD, 180, DEGREES, wait=False)
-            right_motor.spin_for(REVERSE, 180, DEGREES)
-            wait(1, SECONDS)
+        hue = optical_20.hue()
 
-        # Red -> Rotate the whole car LEFT
-        elif optical_20.color() == Color.RED:
-            left_motor.spin_for(REVERSE, 180, DEGREES, wait=False)
-            right_motor.spin_for(FORWARD, 180, DEGREES)
+        # Green gear -> Point RIGHT (45°) to Green, wait, return to middle
+        if hue > 90 and hue < 150:
+            motor_5.spin_to_position(45, DEGREES)
             wait(1, SECONDS)
+            motor_5.spin_to_position(0, DEGREES)
+
+        # Red gear -> Point LEFT (-45°) to Red, wait, return to middle
+        elif hue < 30 or hue > 330:
+            motor_5.spin_to_position(-45, DEGREES)
+            wait(1, SECONDS)
+            motor_5.spin_to_position(0, DEGREES)
 
     wait(0.1, SECONDS)
